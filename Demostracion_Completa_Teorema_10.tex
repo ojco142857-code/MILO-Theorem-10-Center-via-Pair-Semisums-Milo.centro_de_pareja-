@@ -1,0 +1,203 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcounter{tablacnt}
+\newcommand{\tablacaption}[1]{\refstepcounter{tablacnt}\par\vspace{0.35em}\noindent\textbf{Tabla \thetablacnt:} #1\par\vspace{0.6em}}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries Demostraci\'on Completa del Teorema \#10 de MILO}\\[0.5em]
+{\large Representaci\'on del centro por semisumas de una pareja completa (\path{Milo.centro_de_pareja})}\\[0.6em]
+{\normalsize Guillermo Antonio Rojas Avil\'es}\\
+{\small MILO, Honda, Tolima, Colombia $\cdot$ \url{https://cuadradosmagicos3x3.com/}}\\
+{\small 22 de diciembre de 2026}
+\end{center}
+
+\section{Introducci\'on y alcance del resultado}
+
+Este documento presenta la demostraci\'on detallada, paso a paso y completamente autocontenida del **Teorema \#10** del \'Indice Maestro de MILO (\path{Milo.centro_de_pareja}, extra\'ido fielmente de \path{FORMAL/CentroYCobertura.lean}, l\'ineas 17--23), junto con la derivaci\'on \'integra de sus cinco motores estructurales y su correspondencia exacta con la verificaci\'on formal en Lean 4.36.0 + Mathlib y en SymPy 1.14.0.
+
+En el problema de los cuadrados m\'agicos $3 \times 3$ de cuadrados perfectos estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, nueve entradas distintas y primitivas, ocho sumas m\'agicas iguales a $3E$), las cuatro l\'ineas centrales imponen sobre sus cuatro pares de casillas opuestas la identidad $x^2 + y^2 = 2E$. En la jerarqu\'ia del proyecto MILO, los niveles $N_1$ y $N_2$ est\'an cerrados formalmente y $N_3$ constituye el frente activo; el Teorema \#10 es el eslab\'on fundacional que traduce la geometr\'ia de parejas opuestas al lenguaje de sumas de dos cuadrados en $\mathbb{Z}$ y de normas en $\mathbb{Z}[i]$.
+
+\medskip
+\noindent\textbf{Enunciado completo del Teorema \#10 (\path{Milo.centro_de_pareja}).}
+\emph{Sean $x, y, a, b, e \in \mathbb{Z}$ tales que $x + y = 2a$, $x - y = 2b$ y $x^2 + y^2 = 2e$. Entonces $e = a^2 + b^2$.}
+
+\medskip
+\noindent\textbf{Motores estructurales demostrados en este documento:}
+\begin{enumerate}
+\item \textbf{Motor 1a y 1b (\path{centro_de_pareja_iff}, \path{paridad_automatica_pareja}):} equivalencia l\'ogica $x^2 + y^2 = 2e \iff e = a^2 + b^2$ bajo semisumas y existencia entera autom\'atica de $(a, b)$ desde $x^2 + y^2 = 2e$.
+\item \textbf{Motor 2 (\path{paso_progresion_pareja}):} f\'ormula exacta del paso aritm\'etico $x^2 - e = e - y^2 = 2ab$, interpretaci\'on gaussiana $(1+i)(a-bi) = x + yi$ y no trivialidad $a \neq 0 \land b \neq 0$ cuando $x \neq \pm y$.
+\item \textbf{Motor 3 (\path{obstruccion_primo_3mod4_pareja}):} para todo primo $p \equiv 3 \pmod{4}$ tal que $p \mid e$, se fuerza $p \mid a$, $p \mid b$, $p \mid x$, $p \mid y$ y $p^2 \mid e$.
+\item \textbf{Motor 4 (\path{inyectividad_representacion_pareja}):} toda pareja positiva ordenada $x > y > 0$ determina de forma inyectiva un par $(a, b)$ con $a > b > 0$ y $e = a^2 + b^2$.
+\item \textbf{Motor 5 (\path{testigos_AB1_y_necesidad_10}):} verificaci\'on aritm\'etica exacta de los testigos AB1 ($c = 425$), centro $221$, testigo m\'inimo $c = 5$, y contraejemplos que acreditan la necesidad de cada hip\'otesis.
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Delimitaci\'on honesta del alcance.}
+La demostraci\'on que sigue cierra de forma incondicional la reducci\'on exacta de toda pareja opuesta $x^2 + y^2 = 2e$ a sumas de dos cuadrados $e = a^2 + b^2$, su paso $2ab$, la obstrucci\'on por primos $p \equiv 3 \pmod{4}$ y la inyectividad sobre representaciones distintas. No resuelve por s\'i sola el cierre global de $N_3$ ni la existencia o imposibilidad de un cuadrado m\'agico $9/9$ con $\omega(E) \ge 4$, los cuales exigen acoplar simult\'aneamente las cuatro parejas centrales con las cuatro l\'ineas perimetrales.
+
+\section{Paso 1: Demostraci\'on directa del Teorema \#10 y equivalencia exacta}
+
+Partimos de las hip\'otesis $x, y, a, b, e \in \mathbb{Z}$ con
+$$x + y = 2a, \qquad x - y = 2b, \qquad x^2 + y^2 = 2e.$$
+Consideremos la identidad algebraica del paralelogramo en el anillo conmutativo $\mathbb{Z}$:
+\begin{align*}
+(x + y)^2 + (x - y)^2 &= (x^2 + 2xy + y^2) + (x^2 - 2xy + y^2) \\
+&= 2x^2 + 2y^2 = 2(x^2 + y^2).
+\end{align*}
+Sustituyendo las tres hip\'otesis en ambos miembros de la igualdad anterior obtenemos
+$$(2a)^2 + (2b)^2 = 2(2e),$$
+es decir,
+$$4a^2 + 4b^2 = 4e \implies 4(a^2 + b^2 - e) = 0.$$
+Como $\mathbb{Z}$ es un dominio de integridad y $4 \neq 0$, se cancela el factor $4$ y resulta exactamente
+$$e = a^2 + b^2.$$
+Esto concluye la demostraci\'on directa del Teorema \#10 (\path{Milo.centro_de_pareja}).
+
+Para establecer el rec\'iproco (Motor 1a, \path{centro_de_pareja_iff}), supongamos ahora que $x + y = 2a$, $x - y = 2b$ y $e = a^2 + b^2$. Sumando y restando las dos ecuaciones lineales en $\mathbb{Z}$ se obtiene
+$$2x = (x + y) + (x - y) = 2a + 2b = 2(a + b) \implies x = a + b,$$
+$$2y = (x + y) - (x - y) = 2a - 2b = 2(a - b) \implies y = a - b.$$
+Elevando al cuadrado y sumando:
+$$x^2 + y^2 = (a + b)^2 + (a - b)^2 = (a^2 + 2ab + b^2) + (a^2 - 2ab + b^2) = 2(a^2 + b^2) = 2e.$$
+Por consiguiente, fijadas las semisumas $x + y = 2a$ y $x - y = 2b$, vale la equivalencia exacta
+$$x^2 + y^2 = 2e \iff e = a^2 + b^2.$$
+
+\section{Paso 2: Existencia autom\'atica de semisumas enteras por paridad (Motor 1b)}
+
+Una pregunta natural al aplicar el Teorema \#10 a un cuadrado m\'agico $3 \times 3$ es si la existencia de los enteros $a$ y $b$ debe postularse aparte o se deduce autom\'aticamente de $x^2 + y^2 = 2e$. Demostramos que se deduce sin ninguna hip\'otesis adicional (\path{paridad_automatica_pareja}).
+
+Supongamos $x, y, e \in \mathbb{Z}$ con $x^2 + y^2 = 2e$. Consideremos el cuadrado de la suma $x + y$:
+$$(x + y)^2 = x^2 + y^2 + 2xy = 2e + 2xy = 2(e + xy).$$
+Por tanto $2 \mid (x + y)^2$. Reduciendo m\'odulo $2$ en el cuerpo $\mathbb{Z}/2\mathbb{Z}$, la clase $\bar{z} = \overline{x + y} \in \mathbb{Z}/2\mathbb{Z}$ satisface $\bar{z}^2 = 0$. Como los \'unicos elementos de $\mathbb{Z}/2\mathbb{Z}$ son $0$ y $1$, y $1^2 = 1 \neq 0$, se sigue necesariamente $\bar{z} = 0$, es decir $2 \mid x + y$.
+
+Existe por tanto $a \in \mathbb{Z}$ tal que $x + y = 2a$. Definimos entonces $b := a - y \in \mathbb{Z}$. Verificamos inmediatamente la segunda relaci\'on de semisumas:
+$$x - y = (x + y) - 2y = 2a - 2y = 2(a - y) = 2b.$$
+Aplicando el Paso 1 (Teorema \#10) a la qu\'intupla $(x, y, a, b, e)$ obtenemos $e = a^2 + b^2$. Queda probado que toda soluci\'on entera de $x^2 + y^2 = 2e$ proviene necesariamente de un par de semisumas enteras $(a, b) \in \mathbb{Z}^2$.
+
+\section{Paso 3: Paso aritm\'etico $2ab$, rotaci\'on gaussiana y no trivialidad (Motor 2)}
+
+Bajo las hip\'otesis $x + y = 2a$, $x - y = 2b$ y $x^2 + y^2 = 2e$, ya sabemos por los Pasos 1 y 2 que $x = a + b$, $y = a - b$ y $e = a^2 + b^2$. Calculemos las dos diferencias respecto al centro $e$:
+\begin{align*}
+x^2 - e &= (a + b)^2 - (a^2 + b^2) = (a^2 + 2ab + b^2) - (a^2 + b^2) = 2ab, \\
+e - y^2 &= (a^2 + b^2) - (a - b)^2 = (a^2 + b^2) - (a^2 - 2ab + b^2) = 2ab.
+\end{align*}
+As\'i, la terna $(y^2, e, x^2)$ forma una progresi\'on aritm\'etica de raz\'on exacta $d = 2ab$.
+
+En el anillo de enteros gaussianos $\mathbb{Z}[i]$, el producto $(1 + i)(a - bi)$ reproduce exactamente las coordenadas $(x, y)$:
+$$(1 + i)(a - bi) = (a + b) + (a - b)i = x + yi.$$
+Tomando normas multiplicativas en $\mathbb{Z}[i]$, $N(u + vi) = u^2 + v^2$, se recupera de manera conceptual la identidad del paralelogramo:
+$$x^2 + y^2 = N(x + yi) = N(1 + i) N(a - bi) = 2(a^2 + b^2).$$
+
+Finalmente, si las entradas de la pareja son distintas en valor absoluto ($x \neq y$ y $x \neq -y$, condici\'on autom\'atica en cualquier cuadrado m\'agico $3 \times 3$ de entradas positivas y distintas), entonces:
+\begin{itemize}
+\item Si fuese $a = 0$, tendr\'iamos $x + y = 2a = 0$, luego $x = -y$, contradicci\'on.
+\item Si fuese $b = 0$, tendr\'iamos $x - y = 2b = 0$, luego $x = y$, contradicci\'on.
+\end{itemize}
+Por consiguiente $a \neq 0$ y $b \neq 0$, de modo que la representaci\'on $e = a^2 + b^2$ es no trivial y el paso $d = 2ab$ es no nulo (Motor 2, \path{paso_progresion_pareja}).
+
+\section{Paso 4: Obstrucci\'on por primos inertes $p \equiv 3 \pmod{4}$ (Motor 3)}
+
+Sea $p$ un n\'umero primo tal que $p \equiv 3 \pmod{4}$, y supongamos que $x + y = 2a$, $x - y = 2b$, $x^2 + y^2 = 2e$ y $p \mid e$. Demostramos que $p$ divide simult\'aneamente a $a, b, x, y$ y que $p^2 \mid e$ (\path{obstruccion_primo_3mod4_pareja}).
+
+Por el Paso 1 tenemos $e = a^2 + b^2$. Como $p \mid e$, al proyectar en el cuerpo finito $\mathbb{F}_p = \mathbb{Z}/p\mathbb{Z}$ obtenemos
+$$\bar{a}^2 + \bar{b}^2 = 0 \implies \bar{a}^2 = -\bar{b}^2 \quad \text{en } \mathbb{F}_p.$$
+Supongamos por reducci\'on al absurdo que $\bar{a} \neq 0$. Entonces $\bar{b} \neq 0$ (pues si $\bar{b} = 0$ ser\'ia $\bar{a}^2 = 0 \implies \bar{a} = 0$). Multiplicando por $(\bar{b}^{-1})^2$ en $\mathbb{F}_p$ resulta
+$$(\bar{a} \bar{b}^{-1})^2 = -1 \quad \text{en } \mathbb{F}_p^\times.$$
+Por el criterio de Euler, $-1$ es residuo cuadr\'atico m\'odulo un primo impar $p$ si y solo si $(-1)^{(p-1)/2} = 1$, es decir $p \equiv 1 \pmod{4}$, lo cual contradice $p \equiv 3 \pmod{4}$ (en Lean 4 + Mathlib, esta contradicci\'on se cierra mediante \path{ZMod.mod_four_ne_three_of_sq_eq_neg_sq} y su variante sim\'etrica).
+
+En consecuencia, $\bar{a} = 0$ y $\bar{b} = 0$ en $\mathbb{F}_p$, es decir $p \mid a$ y $p \mid b$. Como $x = a + b$ e $y = a - b$, la divisibilidad se propaga de inmediato a las ra\'ices de la pareja:
+$$p \mid x \qquad \text{y} \qquad p \mid y.$$
+Por \'ultimo, escribiendo $a = p u$ y $b = p v$ con $u, v \in \mathbb{Z}$, obtenemos
+$$e = a^2 + b^2 = p^2 (u^2 + v^2),$$
+luego $p^2 \mid e$. Este mecanismo demuestra por qu\'e en el m\'odulo \path{FORMAL/CentroYCobertura.lean} ning\'un primo inerte $p \equiv 3 \pmod{4}$ puede dividir al centro de un cuadrado m\'agico primitivo con parejas completas suficientes sin forzar un factor com\'un en las ra\'ices.
+
+\section{Paso 5: Inyectividad de parejas ordenadas, testigos AB1 y necesidad de hip\'otesis (Motores 4 y 5)}
+
+Para el Motor 4 (\path{inyectividad_representacion_pareja}), consideremos una pareja positiva ordenada $x_1 > y_1 > 0$ con $x_1 + y_1 = 2a_1$ y $x_1 - y_1 = 2b_1$. Entonces:
+$$2b_1 = x_1 - y_1 > 0 \implies b_1 > 0, \qquad 2(a_1 - b_1) = (x_1 + y_1) - (x_1 - y_1) = 2y_1 > 0 \implies a_1 > b_1.$$
+As\'i, toda pareja ordenada positiva induce un par $(a_1, b_1)$ estrictamente ordenado $a_1 > b_1 > 0$. Si una segunda pareja $(x_2, y_2)$ con semisumas $(a_2, b_2)$ satisface $a_1 = a_2$ y $b_1 = b_2$, entonces
+$$x_1 = a_1 + b_1 = a_2 + b_2 = x_2, \qquad y_1 = a_1 - b_1 = a_2 - b_2 = y_2.$$
+De aqu\'i se deduce que $k$ parejas opuestas distintas de un cuadrado m\'agico $3 \times 3$ (con $k \ge 2$ en $7/9$, $k = 3$ en $8/9$ y $k = 4$ en $9/9$) requieren al menos $k$ representaciones no triviales distintas $E = a^2 + b^2$ con $a > b > 0$.
+
+La Tabla~1 presenta la comprobaci\'on aritm\'etica completa de los cuatro testigos exactos certificados en \path{testigos_AB1_y_necesidad_10} y en \path{PRUEBAS/verificar_teorema_10_sympy.py}.
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|l|r|r|r|r|r|}
+\hline
+\textbf{Testigo} & $(x, y)$ & $E = c^2$ & $(a, b)$ & $a^2 + b^2$ & \textbf{Paso $d = 2ab$} \\
+\hline
+M\'inimo ($c = 5$) & $(7, 1)$ & $25$ & $(4, 3)$ & $16 + 9 = 25$ & $24$ \\
+Centro $221$ & $(289, 119)$ & $48\,841$ & $(204, 85)$ & $41\,616 + 7\,225 = 48\,841$ & $34\,680$ \\
+AB1 anti. & $(565, 205)$ & $180\,625$ & $(385, 180)$ & $148\,225 + 32\,400 = 180\,625$ & $138\,600$ \\
+AB1 col. & $(527, 289)$ & $180\,625$ & $(408, 119)$ & $166\,464 + 14\,161 = 180\,625$ & $97\,104$ \\
+\hline
+\end{tabular}
+\tablacaption{Verificaci\'on aritm\'etica exacta de los cuatro testigos del Motor 5.}
+\end{center}
+
+En el cuadrado AB1 ($c = 425$, $E = 180\,625$, suma m\'agica $S = 541\,875$), las dos parejas completas verifican $565^2 + 205^2 = 319\,225 + 42\,025 = 361\,250 = 2 \cdot 180\,625$ y $527^2 + 289^2 = 277\,729 + 83\,521 = 361\,250 = 2 \cdot 180\,625$, dando las dos representaciones distintas $425^2 = 385^2 + 180^2$ y $425^2 = 408^2 + 119^2$.
+
+\medskip
+\noindent\textbf{Necesidad de las hip\'otesis.}
+\begin{itemize}
+\item Sin $x^2 + y^2 = 2e$: t\'omese $(x, y, a, b, e) = (5, 1, 3, 2, 12)$. Se cumplen $5 + 1 = 2 \cdot 3$ y $5 - 1 = 2 \cdot 2$, pero $5^2 + 1^2 = 26 \neq 24 = 2 \cdot 12$ y efectivamente $12 \neq 13 = 3^2 + 2^2$.
+\item Sin igual paridad de $x$ e $y$: t\'omese $(x, y) = (2, 1)$. Entonces $x^2 + y^2 = 5$ es impar y no existe ning\'un entero $e$ con $x^2 + y^2 = 2e$, ni existen enteros $a, b$ con $2 + 1 = 2a$.
+\end{itemize}
+
+\section{Paso 6: Correspondencia formal en Lean 4.36.0 y alcance honesto}
+
+El paquete formal en Lean 4.36.0 + Mathlib se estructura en dos archivos fuente autocontenidos compilados en serie (\path{LEAN_NUM_THREADS=1}, \path{-j 1}, \path{LEAN_ACTIVOS: 0}):
+\begin{enumerate}
+\item \path{Teorema10CentroDePareja.lean}: extracto puro del Teorema \#10 (\path{Milo.centro_de_pareja}) fiel a \path{FORMAL/CentroYCobertura.lean} (l\'ineas 17--23).
+\item \path{Teorema10CentroDeParejaVerificado.lean}: importa el extracto puro y certifica los cinco motores estructurales junto con el teorema maestro \path{teorema_10_maestro}.
+\end{enumerate}
+
+La Tabla~2 detalla las ocho declaraciones verificadas con \path{EXIT_CODE_1 = 0}, \path{EXIT_CODE_2 = 0}, \path{0 sorry}, \path{0 sorryAx}, sin \path{native_decide} y con axiomas exclusivamente est\'andar.
+
+\begin{center}
+\small
+\begin{tabular}{|p{4.8cm}|p{5.8cm}|p{4.1cm}|}
+\hline
+\textbf{Declaraci\'on Lean 4} & \textbf{Paso en la demostraci\'on} & \textbf{Axiomas (\path{#print axioms})} \\
+\hline
+\path{centro_de_pareja} & Paso 1: Teorema \#10 oficial. & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\path{centro_de_pareja_iff} & Paso 1: equivalencia exacta (Motor 1a). & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\path{paridad_automatica_pareja} & Paso 2: existencia entera por paridad (Motor 1b). & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\path{paso_progresion_pareja} & Paso 3: paso $2ab$ y no trivialidad (Motor 2). & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\path{obstruccion_primo_3mod4_pareja} & Paso 4: obstrucci\'on $p \equiv 3 \pmod{4}$ (Motor 3). & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\path{inyectividad_representacion_pareja} & Paso 5: orden e inyectividad (Motor 4). & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\path{testigos_AB1_y_necesidad_10} & Paso 5: testigos AB1, $221$, $5$ y necesidad (Motor 5). & \path{propext} \\
+\hline
+\path{teorema_10_maestro} & S\'intesis unificada del paquete. & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\end{tabular}
+\tablacaption{Resumen de declaraciones certificadas y axiomas en Lean 4.36.0 + Mathlib.}
+\end{center}
+
+\medskip
+\noindent\textbf{Cierre de alcance.}
+El Teorema \#10 y sus motores cierran incondicionalmente la reducci\'on exacta de parejas opuestas $x^2 + y^2 = 2e$ a representaciones $e = a^2 + b^2$, su paso $2ab$, la obstrucci\'on por primos inertes $p \equiv 3 \pmod{4}$ y la inyectividad sobre parejas positivas ordenadas. El cierre global de $N_3$ y la resoluci\'on del problema $9/9$ para $\omega(E) \ge 4$ permanecen abiertos y fuera del alcance de este teorema individual.
+
+\end{document}

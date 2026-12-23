@@ -1,0 +1,17 @@
+﻿=== VERIFICACION FORMAL LEAN 4.36.0 + MATHLIB — TEOREMA #10 DE MILO ===
+FECHA_LOCAL_HONDA: 2026-12-22 11:36:04
+MODULO_1: Teorema10CentroDePareja.lean
+'Milo.centro_de_pareja' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT_CODE_1: 0
+
+MODULO_2: Teorema10CentroDeParejaVerificado.lean
+'Milo.centro_de_pareja' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Milo.centro_de_pareja_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Milo.paridad_automatica_pareja' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Milo.paso_progresion_pareja' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Milo.obstruccion_primo_3mod4_pareja' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Milo.inyectividad_representacion_pareja' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Milo.testigos_AB1_y_necesidad_10' depends on axioms: [propext]
+'Milo.teorema_10_maestro' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT_CODE_2: 0
+LEAN_ACTIVOS: 0
